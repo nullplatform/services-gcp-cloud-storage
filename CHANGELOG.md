@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/nullplatform/services-gcp-cloud-storage/compare/v0.1.0...v0.1.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** bump actions/checkout from 4.2.2 to 7.0.1 ([#5](https://github.com/nullplatform/services-gcp-cloud-storage/issues/5)) ([cf7b9c2](https://github.com/nullplatform/services-gcp-cloud-storage/commit/cf7b9c273f9c865b925c0c9a120d5e86852de562))
+
 ## [0.1.0](https://github.com/nullplatform/services-gcp-cloud-storage/compare/v0.2.0-rc.2...v0.1.0) (2026-11-26)
 
 
