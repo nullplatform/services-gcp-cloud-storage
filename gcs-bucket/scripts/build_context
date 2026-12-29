@@ -252,6 +252,12 @@ if [ "${ACTION_SOURCE:-}" = "link" ]; then
       echo "ERROR: scope ${_sid} publishes a scope_identity in namespace '${_ns}'; refusing to grant a system namespace" >&2
       return 1
     fi
+    # The name must be one the scopes give this scope: its own, np-scope-<scope id>
+    # (IAM.IDENTITY scope), or its application's, np-<application id>-<value>.
+    if [ "$_name" != "np-scope-${_sid}" ] && [[ "$_name" != "np-${APPLICATION_ID}-"* ]]; then
+      echo "ERROR: scope ${_sid} publishes a scope_identity '${_name}' that is neither np-scope-${_sid} nor np-${APPLICATION_ID}-<value>; refusing to grant it" >&2
+      return 1
+    fi
     jq -nc --arg ns "$_ns" --arg sa "$_name" '{namespace: $ns, service_account: $sa}'
   }
 

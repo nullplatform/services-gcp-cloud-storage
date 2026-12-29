@@ -219,6 +219,18 @@ scope_link_context() { # <scope id>
   [[ "$output" == *"refusing to grant a system namespace"* ]]
 }
 
+@test "link: a scope_identity named for another scope or application is refused" {
+  np_scopes_stub
+  export MOCK_SCOPES='[{"id":11,"status":"active","instance_id":"svc-11","dimensions":{"environment":"development"}}]'
+  for name in np-scope-99 np-456-development orders-runtime; do
+    export MOCK_SERVICES="{\"svc-11\":{\"attributes\":{\"scope_identity\":{\"namespace\":\"nullplatform\",\"name\":\"$name\"}}}}"
+    link_context '{}'
+    run identities
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"refusing to grant it"* ]]
+  done
+}
+
 @test "link: an unlink resolves no identity" {
   np_scopes_stub
   export ACTION_SOURCE=link
