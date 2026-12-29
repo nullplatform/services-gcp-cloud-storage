@@ -1,10 +1,9 @@
-# The link grants a role on this bucket to the linked app's Kubernetes service
-# account in the link's environment, np-<application id>-<environment>, through
-# Workload Identity: no Google service account and no key. The app's Google
-# client libraries pick the identity up on their own. The scopes create that
-# service account when they run with IAM.MODE gke, and every scope of the app in
-# that environment runs as it. The binding may precede it: GCP accepts a
-# principal that does not exist yet, and access starts when the scopes use it.
+# The link grants a role on this bucket to the scopes it covers, through
+# Workload Identity: the Kubernetes service account each scope publishes in
+# scope_identity, as build_context resolves it. No Google service account and
+# no key: the app's Google client libraries pick the identity up on their own.
+# The binding may precede the service account: GCP accepts a principal that
+# does not exist yet, and access starts when the scopes use it.
 
 data "google_storage_bucket" "this" {
   name = var.bucket_name
