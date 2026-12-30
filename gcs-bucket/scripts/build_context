@@ -214,9 +214,8 @@ if [ "${ACTION_SOURCE:-}" = "link" ]; then
   # Who gets the role: the identity each scope the link covers runs as, as the
   # scope publishes it in its service's attributes, scope_identity
   # {namespace, name} (nullplatform/scopes, IAM.MODE gke): its own Kubernetes
-  # service account (IAM.IDENTITY scope) or the one it shares with its
-  # application's scopes. The link never derives an identity name: how
-  # identities are named is up to the scopes. A link to a scope covers that
+  # service account, np-scope-<scope id> (IAM.IDENTITY scope). A shared identity
+  # (IAM.IDENTITY application) fails the link. A link to a scope covers that
   # scope; a link to dimensions covers every scope of the app whose dimensions
   # include the link's. A scope that has published no identity yet is left out
   # with a warning; it is granted when the link is updated after it publishes one.
@@ -252,10 +251,10 @@ if [ "${ACTION_SOURCE:-}" = "link" ]; then
       echo "ERROR: scope ${_sid} publishes a scope_identity in namespace '${_ns}'; refusing to grant a system namespace" >&2
       return 1
     fi
-    # The name must be one the scopes give this scope: its own, np-scope-<scope id>
-    # (IAM.IDENTITY scope), or its application's, np-<application id>-<value>.
-    if [ "$_name" != "np-scope-${_sid}" ] && [[ "$_name" != "np-${APPLICATION_ID}-"* ]]; then
-      echo "ERROR: scope ${_sid} publishes a scope_identity '${_name}' that is neither np-scope-${_sid} nor np-${APPLICATION_ID}-<value>; refusing to grant it" >&2
+    # Only the scope's own identity, np-scope-<scope id> (IAM.IDENTITY scope):
+    # an identity shared with other scopes is never granted.
+    if [ "$_name" != "np-scope-${_sid}" ]; then
+      echo "ERROR: scope ${_sid} publishes the identity '${_name}', not its own (np-scope-${_sid}): this link needs the scopes to run with IAM.IDENTITY scope; refusing to grant it" >&2
       return 1
     fi
     jq -nc --arg ns "$_ns" --arg sa "$_name" '{namespace: $ns, service_account: $sa}'
@@ -320,7 +319,7 @@ if [ "${ACTION_SOURCE:-}" = "link" ]; then
     done < <(printf '%s' "$LINK_SCOPES" | jq -c '.[]')
 
     if [ "${#_without[@]}" -gt 0 ]; then
-      echo "WARNING: scope(s) ${_without[*]} of link ${LINK_ID} have published no identity (scope_identity): they get no access until they run with IAM.MODE gke and the link is updated" >&2
+      echo "WARNING: scope(s) ${_without[*]} of link ${LINK_ID} have published no identity (scope_identity): they get no access until they run with IAM.MODE gke and IAM.IDENTITY scope and the link is updated" >&2
     fi
     if [ "${#_identities[@]}" -eq 0 ]; then
       echo "WARNING: link ${LINK_ID} covers no scope with an identity yet: nothing is granted until such a scope exists and the link is updated" >&2

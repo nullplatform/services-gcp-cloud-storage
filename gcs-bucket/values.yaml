@@ -18,4 +18,4 @@ location: ""
 tfstate_bucket: ""
 
 # The identities a link grants are not configured here: each scope publishes the
-# one it runs as (scope_identity, nullplatform/scopes with IAM.MODE gke).
+# one it runs as (scope_identity, nullplatform/scopes with IAM.MODE gke and IAM.IDENTITY scope).

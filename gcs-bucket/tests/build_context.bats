@@ -157,18 +157,6 @@ scope_link_context() { # <scope id>
   [ "$(echo "$output" | tail -1 | jq -c '[.w[].service_account]')" = '["np-scope-11"]' ]
 }
 
-@test "link to dimensions: scopes sharing an identity are granted it once" {
-  np_scopes_stub
-  export MOCK_SCOPES='[{"id":11,"status":"active","instance_id":"svc-11","dimensions":{"environment":"development"}},
-                       {"id":12,"status":"active","instance_id":"svc-12","dimensions":{"environment":"development"}}]'
-  export MOCK_SERVICES='{"svc-11":{"attributes":{"scope_identity":{"namespace":"apps","name":"np-123-development"}}},
-                         "svc-12":{"attributes":{"scope_identity":{"namespace":"apps","name":"np-123-development"}}}}'
-  link_context '{}'
-  run identities
-  [ "$status" -eq 0 ]
-  [ "$(echo "$output" | jq -c .w)" = '[{"namespace":"apps","service_account":"np-123-development"}]' ]
-}
-
 @test "link to dimensions: with no scope yet nothing is granted and the link warns" {
   np_scopes_stub
   export MOCK_SCOPES='[]'
@@ -219,7 +207,7 @@ scope_link_context() { # <scope id>
   [[ "$output" == *"refusing to grant a system namespace"* ]]
 }
 
-@test "link: a scope_identity named for another scope or application is refused" {
+@test "link: a shared or foreign scope_identity is refused (IAM.IDENTITY scope only)" {
   np_scopes_stub
   export MOCK_SCOPES='[{"id":11,"status":"active","instance_id":"svc-11","dimensions":{"environment":"development"}}]'
   for name in np-scope-99 np-456-development orders-runtime; do

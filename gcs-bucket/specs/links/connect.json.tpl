@@ -21,7 +21,7 @@
           "title": "Access Level",
           "default": "read-write",
           "enum": ["read", "write", "read-write"],
-          "description": "read lists and reads objects (roles/storage.objectViewer); write only creates them (roles/storage.objectCreator); read-write also overwrites and deletes them (roles/storage.objectUser). Granted on this bucket only, to the Kubernetes service account each scope the link covers publishes as its identity (Workload Identity; the scopes need IAM.MODE gke). Scopes created later get it when the link is updated.",
+          "description": "read lists and reads objects (roles/storage.objectViewer); write only creates them (roles/storage.objectCreator); read-write also overwrites and deletes them (roles/storage.objectUser). Granted on this bucket only, to the Kubernetes service account each scope the link covers publishes as its identity (Workload Identity; the scopes need IAM.MODE gke and IAM.IDENTITY scope). Scopes created later get it when the link is updated.",
           "editableOn": ["create", "update"],
           "order": 1
         },
