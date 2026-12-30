@@ -1,6 +1,6 @@
-# Grants the link's access level on the bucket to the linked app's Kubernetes
-# service account in the link's environment, np-<application id>-<environment>
-# (Workload Identity), then writes who got which role to the link. No
+# Grants the link's access level on the bucket to the scopes the link covers,
+# through Workload Identity: the Kubernetes service account each scope
+# publishes (scope_identity). Then writes who got which role to the link. No
 # credential: the app's Google client libraries use that identity, and the
 # bucket name comes from the service (GCS_BUCKET_NAME).
 provider_categories:
@@ -37,11 +37,7 @@ steps:
         type: environment
       - name: LINK_ACCESS_LEVEL
         type: environment
-      - name: LINK_ENVIRONMENT
-        type: environment
-      - name: APP_K8S_NAMESPACE
-        type: environment
-      - name: APP_K8S_SERVICE_ACCOUNT
+      - name: WORKLOAD_IDENTITIES
         type: environment
 
   - name: build permissions context

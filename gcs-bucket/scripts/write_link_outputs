@@ -18,11 +18,13 @@ if ! OUT=$(tofu output -json 2>&1); then
   exit 1
 fi
 
-ATTRS=$(printf '%s' "$OUT" | jq -c '{granted_to: (.granted_to.value // []), role: .role.value, path_prefix: (.path_prefix.value // "")}')
-if [ "$(echo "$ATTRS" | jq '.granted_to | length')" -eq 0 ]; then
-  echo "ERROR: no granted_to output; link attributes NOT patched" >&2
+# granted_to may be empty: a link that covers no scope with an identity yet.
+# A missing output means the apply did not run as expected.
+if ! printf '%s' "$OUT" | jq -e 'has("granted_to") and has("role")' >/dev/null; then
+  echo "ERROR: no granted_to or role output; link attributes NOT patched" >&2
   exit 1
 fi
+ATTRS=$(printf '%s' "$OUT" | jq -c '{granted_to: (.granted_to.value // []), role: .role.value, path_prefix: (.path_prefix.value // "")}')
 
 echo "Updating link ${LINK_ID_VAL}: $(echo "$ATTRS" | jq -c .)"
 np link patch --id "$LINK_ID_VAL" --body "{\"attributes\": $ATTRS}"
