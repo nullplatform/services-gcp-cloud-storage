@@ -3,12 +3,12 @@
 FROM public.ecr.aws/nullplatform/scopes/worker-bridge:2.0.9
 
 # OpenTofu, pinned, so no action downloads it at runtime.
-ARG TOFU_VERSION=1.13.11
+ARG TOFU_VERSION=1.13.14
 # The tarballs' SHA-256, from the release's tofu_<version>_SHA256SUMS. Pinned
 # here rather than fetched with the tarball, so a tampered release fails the
 # build. Update both with TOFU_VERSION.
-ARG TOFU_SHA256_AMD64=a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44
-ARG TOFU_SHA256_ARM64=f161e2190a1b1c743748bc73acb2a0d9f139e01334d10fbf5213ced0cf7484aa
+ARG TOFU_SHA256_AMD64=6edc1135bf241ebed97821e0e818fdc0ce4e374e1650af6591002811b3a8b09c
+ARG TOFU_SHA256_ARM64=e266cf6a58b8e03c4ea49c1a8e56b764864f95ce2235cfbd56bf67478bf112fa
 # TARGETARCH is a BuildKit built-in and is empty under the legacy builder.
 ARG TARGETARCH
 RUN set -eu; \
